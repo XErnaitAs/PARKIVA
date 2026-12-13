@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b7a75">
+<title>Ma routine</title>
+<style>
+:root{
+  --bg:#f1f5f6; --surface:#ffffff; --fg:#14202b; --muted:#5a6a77; --line:#d9e2e7;
+  --accent:#0b7a75; --accent-fg:#ffffff; --accent-soft:color-mix(in srgb,var(--accent) 16%,transparent);
+  --warm:#9a5b00; --warm-soft:#fbebcf; --danger:#b3261e;
+  --display:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; --body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0d1418; --surface:#16212a; --fg:#e8eef2; --muted:#93a4b0; --line:#26353f;
+    --warm:#f0b44c; --warm-soft:#3a2c10; --danger:#ff8a80; color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:max(48px,env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top .date{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.top h1{font-size:1.75rem;line-height:1.15;margin-top:2px}
+.ring{flex:none;position:relative;width:64px;height:64px}
+.ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs button{flex:1;border:0;background:none;padding:10px;border-radius:9px;font-weight:600;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-fg)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.72rem;color:var(--muted);font-weight:600}
+.dot{width:100%;max-width:38px;aspect-ratio:1;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.72rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+.dot.full{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.dot.part{border-color:var(--accent);color:var(--fg)}
+.dot.none{border-style:dashed;opacity:.55}
+.wd.today .dot{box-shadow:0 0 0 3px var(--accent-soft)}
+.alert{background:var(--warm-soft);color:var(--fg);border:1px solid var(--warm);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.alert b{font-family:var(--display)}
+.alert button{border:1px solid var(--warm);background:none;border-radius:8px;padding:8px 10px;font-weight:600;flex:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card.done{border-color:var(--accent)}
+.rhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.rhead h3{font-size:1.1rem}
+.time{font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--muted);font-weight:600}
+.pill{font-size:.75rem;font-weight:600;border-radius:99px;padding:3px 10px;background:var(--warm-soft);color:var(--warm);white-space:nowrap;flex:none}
+.pill.ok{background:var(--accent-soft);color:var(--accent)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.step label{display:flex;gap:12px;align-items:center;padding:9px 6px;border-radius:8px;cursor:pointer;min-height:44px}
+.step input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--muted);display:grid;place-items:center;margin:0;background:var(--surface)}
+.step input:checked{background:var(--accent);border-color:var(--accent)}
+.step input:checked::after{content:"";width:6px;height:11px;border:solid var(--accent-fg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.step input:checked + span{color:var(--muted);text-decoration:line-through}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .25s}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:11px 14px;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.danger{color:var(--danger)}
+.btn.small{padding:8px 12px;font-size:.88rem}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:.88rem}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:24px;text-align:center;color:var(--muted)}
+.note{font-size:.85rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.note b{color:var(--fg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.chips span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px solid var(--line);font-weight:600}
+.chips input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.chips input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field > span,.lbl{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+input[type=text],input[type=time],textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
+textarea{min-height:130px;resize:vertical}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--line);padding:0}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--fg)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:.9rem;max-width:calc(100% - 32px)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+(function(){
+var KEY='ma-routine-v1';
+var DAYS=[1,2,3,4,5,6,0], DL=['L','M','M','J','V','S','D'];
+var DFULL=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+var DSHORT=['dim','lun','mar','mer','jeu','ven','sam'];
+var MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+var ALL=[0,1,2,3,4,5,6];
+var COLORS=[['#0b7a75','Turquoise'],['#3b5bdb','Bleu'],['#c2255c','Rose'],['#d9480f','Orange'],['#2b8a3e','Vert'],['#7048e8','Violet']];
+
+function uid(){return 'r'+Math.random().toString(36).slice(2,9)}
+function seed(){
+  return {examples:true,accent:COLORS[0][0],notified:{},log:{},routines:[
+    {id:uid(),name:'Skincare du matin',time:'07:30',days:ALL.slice(),steps:['Nettoyant doux','Sérum vitamine C','Crème hydratante','Protection solaire']},
+    {id:uid(),name:'Skincare du soir',time:'22:00',days:ALL.slice(),steps:['Démaquillage','Nettoyant','Sérum','Crème de nuit']},
+    {id:uid(),name:'Séance de sport',time:'18:30',days:[1,3,5],steps:['Échauffement 10 min','Pompes 3 × 12','Squats 3 × 15','Gainage 3 × 40 s','Étirements']}
+  ]};
+}
+var state=load();
+function load(){
+  try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.routines)){s.log=s.log||{};s.notified=s.notified||{};s.accent=s.accent||COLORS[0][0];return s}}catch(e){}
+  return seed();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function applyAccent(){
+  var r=document.documentElement.style;
+  r.setProperty('--accent',state.accent);
+  r.setProperty('--accent-fg','#ffffff');
+  var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',state.accent);
+}
+
+var tab='today', editing=null, dismissed={}, audio=null;
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function pad(n){return n<10?'0'+n:''+n}
+function key(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
+function scheduled(r,d){return r.days.indexOf(d.getDay())>-1}
+function ticks(r,k){return ((state.log[k]||{})[r.id]||[]).filter(function(i){return i<r.steps.length})}
+function isDone(r,k){return r.steps.length>0&&ticks(r,k).length===r.steps.length}
+function streak(r){
+  var today=new Date(),n=0;
+  for(var i=0;i<400;i++){
+    var d=addDays(today,-i);
+    if(!scheduled(r,d))continue;
+    if(isDone(r,key(d))){n++}
+    else if(i===0){continue}
+    else break;
+  }
+  return n;
+}
+function daysLabel(days){
+  if(days.length===7)return 'Tous les jours';
+  return DAYS.filter(function(d){return days.indexOf(d)>-1}).map(function(d){return DSHORT[d]}).join(' · ');
+}
+
+/* ---------- rappels natifs (Android) ---------- */
+function LN(){
+  try{return (window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications)||null}catch(e){return null}
+}
+async function syncNotifs(ask){
+  var ln=LN();if(!ln)return 'absent';
+  try{
+    var p=await ln.checkPermissions();
+    if(p.display!=='granted'){
+      if(!ask)return 'refuse';
+      p=await ln.requestPermissions();
+      if(p.display!=='granted')return 'refuse';
+    }
+    var pend=await ln.getPending();
+    if(pend.notifications&&pend.notifications.length)await ln.cancel({notifications:pend.notifications});
+    var list=[],n=1;
+    state.routines.forEach(function(r){
+      var t=r.time.split(':'),h=+t[0]||0,m=+t[1]||0;
+      r.days.forEach(function(d){
+        list.push({id:n++,title:r.name,body:'C’est l’heure de ta routine.',schedule:{on:{weekday:d+1,hour:h,minute:m},allowWhileIdle:true}});
+      });
+    });
+    if(list.length)await ln.schedule({notifications:list});
+    return 'ok';
+  }catch(e){return 'erreur'}
+}
+
+/* ---------- rendu ---------- */
+function render(){
+  var app=document.getElementById('app');
+  var now=new Date();
+  var head='<div class="top"><div><div class="date">'+DFULL[now.getDay()]+' '+now.getDate()+' '+MONTHS[now.getMonth()]+'</div><h1>Ma routine</h1></div>'+ringHtml(now)+'</div>'+
+    '<div class="tabs" role="tablist"><button role="tab" data-a="tab" data-v="today" aria-selected="'+(tab==='today')+'">Aujourd’hui</button><button role="tab" data-a="tab" data-v="routines" aria-selected="'+(tab!=='today')+'">Mes routines</button></div>';
+  var body='';
+  if(tab==='today')body=todayHtml(now);
+  else if(tab==='edit')body=formHtml();
+  else body=routinesHtml();
+  app.innerHTML=head+body;
+}
+function ringHtml(now){
+  var k=key(now),list=state.routines.filter(function(r){return scheduled(r,now)});
+  var done=list.filter(function(r){return isDone(r,k)}).length,tot=list.length;
+  var pct=tot?done/tot:0,c=2*Math.PI*26;
+  return '<div class="ring" aria-label="'+done+' routines terminées sur '+tot+'"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-pct)).toFixed(1)+'"/></svg><div class="t">'+done+'/'+tot+'</div></div>';
+}
+function weekHtml(now){
+  var h='<div class="week" aria-label="Les 7 derniers jours">';
+  for(var i=6;i>=0;i--){
+    var d=addDays(now,-i),k=key(d);
+    var list=state.routines.filter(function(r){return scheduled(r,d)});
+    var done=list.filter(function(r){return isDone(r,k)}).length;
+    var cls=!list.length?'none':done===list.length?'full':done>0?'part':'';
+    h+='<div class="wd'+(i===0?' today':'')+'"><div class="dot '+cls+'">'+(list.length?done+'/'+list.length:'–')+'</div>'+DSHORT[d.getDay()]+'</div>';
+  }
+  return h+'</div>';
+}
+function dueList(now){
+  var k=key(now),hm=pad(now.getHours())+':'+pad(now.getMinutes());
+  return state.routines.filter(function(r){return scheduled(r,now)&&r.time<=hm&&!isDone(r,k)&&!dismissed[r.id+k]});
+}
+function todayHtml(now){
+  var k=key(now),h=weekHtml(now);
+  dueList(now).forEach(function(r){
+    h+='<div class="alert" role="alert"><div><b>C’est l’heure : '+esc(r.name)+'</b><div class="muted">Prévue à '+esc(r.time)+'</div></div><button data-a="dismiss" data-id="'+r.id+'">Plus tard</button></div>';
+  });
+  var list=state.routines.filter(function(r){return scheduled(r,now)}).sort(function(a,b){return a.time<b.time?-1:1});
+  if(!list.length){
+    h+='<div class="empty">Rien de prévu aujourd’hui.<br>Crée une routine dans l’onglet « Mes routines ».</div>';
+  }
+  list.forEach(function(r){
+    var t=ticks(r,k),done=isDone(r,k),s=streak(r);
+    h+='<section class="card'+(done?' done':'')+'"><div class="rhead"><div><div class="time">'+esc(r.time)+'</div><h3>'+esc(r.name)+'</h3></div>'+
+      (done?'<span class="pill ok">Terminée</span>':(s>0?'<span class="pill">'+s+' j de suite</span>':''))+'</div>'+
+      '<div class="bar"><i style="width:'+(r.steps.length?Math.round(t.length/r.steps.length*100):0)+'%"></i></div><ul class="steps">';
+    r.steps.forEach(function(st,i){
+      h+='<li class="step"><label><input type="checkbox" data-a="tick" data-id="'+r.id+'" data-i="'+i+'"'+(t.indexOf(i)>-1?' checked':'')+'><span>'+esc(st)+'</span></label></li>';
+    });
+    h+='</ul>'+(done&&s>1?'<div class="muted">Série en cours : '+s+' jours. Continue.</div>':'')+'</section>';
+  });
+  return h;
+}
+function routinesHtml(){
+  var h='';
+  if(state.examples)h+='<div class="note"><b>Exemples.</b> Ces trois routines sont là pour montrer comment ça marche. Modifie-les ou supprime-les.</div>';
+  h+='<div class="row"><button class="btn primary" data-a="new">Nouvelle routine</button></div>';
+  if(!state.routines.length)h+='<div class="empty">Aucune routine pour l’instant.</div>';
+  state.routines.forEach(function(r){
+    h+='<section class="card"><div class="rhead"><div><div class="time">'+esc(r.time)+' · '+esc(daysLabel(r.days))+'</div><h3>'+esc(r.name)+'</h3></div><span class="pill ok">'+r.steps.length+' étapes</span></div>'+
+      '<div class="muted">'+r.steps.map(esc).join(' → ')+'</div>'+
+      '<div class="row"><button class="btn small" data-a="edit" data-id="'+r.id+'">Modifier</button></div></section>';
+  });
+  h+='<section class="card"><h3>Réglages</h3><div class="field"><span>Couleur de l’appli</span><div class="swatches">'+
+    COLORS.map(function(c){return '<button class="sw" data-a="color" data-v="'+c[0]+'" aria-label="'+c[1]+'" aria-pressed="'+(state.accent===c[0])+'" style="background:'+c[0]+'"></button>'}).join('')+
+    '</div></div>'+
+    (LN()?'<div class="field"><span>Rappels</span><div class="muted">Une notification arrive à l’heure de chaque routine, aux jours choisis, même appli fermée.</div><div class="row"><button class="btn small" data-a="notif">Activer ou mettre à jour les rappels</button></div></div>'
+        :'<div class="muted">Les rappels par notification fonctionnent dans l’appli Android installée.</div>')+
+    '</section>';
+  return h;
+}
+function formHtml(){
+  var r=editing==='new'?{name:'',time:'08:00',days:ALL.slice(),steps:[]}:state.routines.filter(function(x){return x.id===editing})[0];
+  if(!r){tab='routines';return routinesHtml()}
+  var chips=DAYS.map(function(d,i){return '<label><input type="checkbox" name="day" value="'+d+'"'+(r.days.indexOf(d)>-1?' checked':'')+' aria-label="'+DFULL[d]+'"><span>'+DL[i]+'</span></label>'}).join('');
+  return '<form class="card" id="f" novalidate><h3>'+(editing==='new'?'Nouvelle routine':'Modifier la routine')+'</h3>'+
+    '<label class="field"><span>Nom</span><input type="text" id="f-name" value="'+esc(r.name)+'" placeholder="Ex. Skincare du soir"></label>'+
+    '<label class="field"><span>Heure du rappel</span><input type="time" id="f-time" value="'+esc(r.time)+'"></label>'+
+    '<div class="field"><span>Jours</span><div class="chips">'+chips+'</div></div>'+
+    '<label class="field"><span>Étapes (une par ligne)</span><textarea id="f-steps" placeholder="Nettoyant&#10;Sérum&#10;Crème">'+esc(r.steps.join('\n'))+'</textarea></label>'+
+    '<div class="row"><button class="btn primary" type="submit">Enregistrer</button><button class="btn" type="button" data-a="cancel">Annuler</button>'+(editing!=='new'?'<button class="btn danger" type="button" data-a="del" data-id="'+r.id+'">Supprimer</button>':'')+'</div></form>';
+}
+
+/* ---------- actions ---------- */
+function toast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.hidden=false;
+  clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},3200);
+}
+function unlockAudio(){
+  try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)()}if(audio.state==='suspended')audio.resume()}catch(e){}
+}
+function beep(){
+  try{
+    if(!audio)return;
+    [0,.22].forEach(function(t){
+      var o=audio.createOscillator(),g=audio.createGain();
+      o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(audio.destination);
+      o.start(audio.currentTime+t);o.stop(audio.currentTime+t+.14);
+    });
+  }catch(e){}
+}
+async function notifFeedback(ask){
+  var res=await syncNotifs(ask);
+  if(res==='ok')toast('Rappels programmés');
+  else if(res==='refuse'&&ask)toast('Notifications refusées. Autorise-les dans les réglages du téléphone.');
+  else if(res==='erreur')toast('Impossible de programmer les rappels');
+}
+function tick(){
+  var now=new Date(),k=key(now),due=dueList(now),fresh=false;
+  due.forEach(function(r){
+    var nk=r.id+k;
+    if(!state.notified[nk]){state.notified[nk]=1;fresh=true}
+  });
+  if(fresh){save();beep()}
+  if(tab==='today'&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.step')))render();
+}
+
+document.addEventListener('click',function(ev){
+  unlockAudio();
+  var b=ev.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;
+  var a=b.getAttribute('data-a'),id=b.getAttribute('data-id');
+  if(a==='tab'){tab=b.getAttribute('data-v');editing=null;render()}
+  else if(a==='dismiss'){dismissed[id+key(new Date())]=1;render()}
+  else if(a==='new'){editing='new';tab='edit';render()}
+  else if(a==='edit'){editing=id;tab='edit';render()}
+  else if(a==='cancel'){editing=null;tab='routines';render()}
+  else if(a==='del'){
+    if(b.getAttribute('data-sure')!=='1'){b.setAttribute('data-sure','1');b.textContent='Confirmer la suppression';return}
+    state.routines=state.routines.filter(function(r){return r.id!==id});save();editing=null;tab='routines';render();toast('Routine supprimée');
+    syncNotifs(false);
+  }
+  else if(a==='color'){state.accent=b.getAttribute('data-v');save();applyAccent();render()}
+  else if(a==='notif'){notifFeedback(true)}
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target;
+  if(t.getAttribute&&t.getAttribute('data-a')==='tick'){
+    var id=t.getAttribute('data-id'),i=+t.getAttribute('data-i'),k=key(new Date());
+    var day=state.log[k]=state.log[k]||{},arr=day[id]||[];
+    arr=arr.filter(function(x){return x!==i});
+    if(t.checked)arr.push(i);
+    day[id]=arr;save();
+    var r=state.routines.filter(function(x){return x.id===id})[0];
+    render();
+    if(r&&t.checked&&isDone(r,k)){toast('Routine terminée. Bien joué.')}
+  }
+});
+document.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var name=document.getElementById('f-name').value.trim();
+  var time=document.getElementById('f-time').value||'08:00';
+  var days=[].slice.call(document.querySelectorAll('input[name=day]:checked')).map(function(x){return +x.value});
+  var steps=document.getElementById('f-steps').value.split('\n').map(function(s){return s.trim()}).filter(Boolean);
+  if(!name){toast('Donne un nom à ta routine');document.getElementById('f-name').focus();return}
+  if(!days.length){toast('Choisis au moins un jour');return}
+  if(!steps.length)steps=[name];
+  if(editing==='new'){state.routines.push({id:uid(),name:name,time:time,days:days,steps:steps})}
+  else{state.routines.forEach(function(r){if(r.id===editing){r.name=name;r.time=time;r.days=days;r.steps=steps}})}
+  state.examples=false;save();editing=null;tab='routines';render();toast('Routine enregistrée');
+  notifFeedback(true);
+});
+
+applyAccent();render();tick();
+syncNotifs(false);
+setInterval(tick,20000);
+})();
+</script>
+</body>
+</html>

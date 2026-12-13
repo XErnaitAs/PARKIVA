@@ -1,0 +1,10 @@
+MA ROUTINE - projet d'appli Android
+
+Contenu du dossier :
+- www/index.html : l'appli elle-meme (c'est le fichier a modifier pour changer l'appli)
+- capacitor.config.json : le nom de l'appli ("appName")
+- package.json : la liste des outils utilises (ne pas toucher)
+- .github/workflows/build.yml : la recette qui fabrique l'APK automatiquement sur GitHub
+- .gitignore : ne pas toucher
+
+Mode d'emploi : suis les etapes donnees dans la conversation avec Claude.
