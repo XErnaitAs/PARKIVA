@@ -22,7 +22,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/index.html
-          echo '{"appId":"com.mavoiture.app","appName":"Ma voiture","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}}}' > capacitor.config.json
+          echo '{"appId":"com.parkiva.app","appName":"Parkiva","webDir":"www","backgroundColor":"#050c1f","plugins":{"CapacitorHttp":{"enabled":true}}}' > capacitor.config.json
 
       - name: Installer les dependances
         run: npm install
@@ -33,6 +33,12 @@ jobs:
       - name: Copier l'appli dans le projet Android
         run: npx cap sync android
 
+      - name: Mettre l'icone Parkiva
+        continue-on-error: true
+        run: |
+          pip install pillow --break-system-packages || pip install pillow
+          python3 make_icons.py icon.png android/app/src/main/res
+
       - name: Autoriser position et rappels
         run: |
           sed -i 's#<application#<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>\n    <application#' android/app/src/main/AndroidManifest.xml
@@ -41,10 +47,15 @@ jobs:
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleDebug
+          for i in 1 2 3 4; do
+            ./gradlew assembleDebug && exit 0
+            echo "Echec, nouvel essai dans 60 secondes..."
+            sleep 60
+          done
+          exit 1
 
       - name: Publier l'APK
         uses: actions/upload-artifact@v4
         with:
-          name: ma-routine-apk
+          name: parkiva-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
