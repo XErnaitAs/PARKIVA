@@ -18,6 +18,31 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Retrouver le cache Gradle
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ github.run_id }}
+          restore-keys: gradle-
+
+      - name: Utiliser un miroir Maven (evite l'erreur 429)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/miroir.gradle <<'EOT'
+          allprojects {
+            buildscript {
+              repositories {
+                maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
+              }
+            }
+            repositories {
+              maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2/') }
+            }
+          }
+          EOT
+
       - name: Preparer le dossier de l'appli
         run: |
           mkdir -p www
@@ -49,10 +74,19 @@ jobs:
           cd android
           for i in 1 2 3 4; do
             ./gradlew assembleDebug && exit 0
-            echo "Echec, nouvel essai dans 60 secondes..."
-            sleep 60
+            echo "Echec, nouvel essai dans 90 secondes..."
+            sleep 90
           done
           exit 1
+
+      - name: Sauver le cache Gradle
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ github.run_id }}
 
       - name: Publier l'APK
         uses: actions/upload-artifact@v4
